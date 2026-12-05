@@ -1,6 +1,6 @@
 import { Link, NavLink } from 'react-router-dom'
 import { useCart, cartCount } from '../cart'
-import { GRADES, formatMoney } from '../format'
+import { FREE_SHIPPING_FROM, GRADES, STATUS_CLASS, formatMoney } from '../format'
 import type { Product } from '../api'
 import { KiroGhost } from './pixel/KiroGhost'
 import { PixelBattery } from './pixel/PixelBattery'
@@ -70,3 +70,55 @@ export function Header() {
 export const ErrorText = ({ error }: { error: unknown }) =>
   error ? <p className="error" role="alert">{(error as Error).message}</p> : null
 
+
+export const StatusBadge = ({ status }: { status: string }) => (
+  <span className={`badge status ${STATUS_CLASS[status] ?? ''}`}>{status}</span>
+)
+
+/** Plus and minus buttons around a number. Keeps the value between min and max. */
+export function Stepper({ value, min = 1, max, onChange, label }: {
+  value: number; min?: number; max: number; onChange: (v: number) => void; label: string
+}) {
+  const set = (v: number) => onChange(Math.max(min, Math.min(max, v)))
+  return (
+    <span className="stepper">
+      <button type="button" aria-label="One less" title="One less" disabled={value <= min} onClick={() => set(value - 1)}>-</button>
+      <input type="number" aria-label={label} min={min} max={max} value={value} onChange={(e) => set(Number(e.target.value) || min)} />
+      <button type="button" aria-label="One more" title="One more" disabled={value >= max} onClick={() => set(value + 1)}>+</button>
+    </span>
+  )
+}
+
+/** Shows how far the subtotal is from free shipping, in 10 pixel steps. */
+export function ShippingMeter({ subtotal }: { subtotal: number }) {
+  const left = FREE_SHIPPING_FROM - subtotal
+  const filled = Math.min(10, Math.floor((subtotal / FREE_SHIPPING_FROM) * 10))
+  return (
+    <div className="ship-meter" data-testid="ship-meter">
+      <span className="pixel-battery high" role="img" aria-label={`${filled} of 10 steps to free shipping`}>
+        {Array.from({ length: 10 }, (_, i) => <i key={i} className={i < filled ? 'on' : ''} />)}
+      </span>
+      <span>{left > 0 ? <>Add <Money value={left} /> more for free shipping.</> : 'Shipping is free for this order.'}</span>
+    </div>
+  )
+}
+
+export const SkeletonCards = ({ n = 8 }: { n?: number }) => (
+  <div className="grid" aria-hidden="true">
+    {Array.from({ length: n }, (_, i) => (
+      <div key={i} className="card skeleton"><div className="sk-photo" /><div className="sk-line" /><div className="sk-line short" /></div>
+    ))}
+  </div>
+)
+
+/** New, Shipping, Completed as three pixel steps. A cancelled order shows one line of text. */
+export function OrderSteps({ status, compact }: { status: string; compact?: boolean }) {
+  if (status === 'Cancelled') return compact ? null : <p className="muted">This order was cancelled.</p>
+  const steps = ['New', 'Shipping', 'Completed']
+  const at = steps.indexOf(status)
+  return (
+    <ol className={`steps ${compact ? 'compact' : ''}`} aria-label={`Order progress: ${status}`}>
+      {steps.map((s, i) => <li key={s} className={i <= at ? 'done' : ''}><i />{s}</li>)}
+    </ol>
+  )
+}

@@ -1,9 +1,9 @@
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api'
-import { Battery, ErrorText, GradeBadge, Money, Photo } from '../components/parts'
-import { Empty, Loading } from '../components/pixel/Empty'
+import { Battery, ErrorText, GradeBadge, Money, Photo, SkeletonCards } from '../components/parts'
+import { Empty } from '../components/pixel/Empty'
 import { KiroGhost } from '../components/pixel/KiroGhost'
 import { PixelCloud } from '../components/pixel/PixelCloud'
 import { PixelIcon, categoryIcon } from '../components/pixel/PixelIcon'
@@ -17,7 +17,9 @@ export default function Home() {
   const { data, error, isLoading } = useQuery({
     queryKey: ['products', q, category, grade, sort],
     queryFn: () => api.products({ q, category, grade, sort }),
+    placeholderData: keepPreviousData,
   })
+  const filtered = !!(q || category || grade || sort)
 
   return (
     <>
@@ -26,7 +28,7 @@ export default function Home() {
           <h1>Refurbished devices</h1>
           <p className="tagline">Every device shows its condition grade and battery health.</p>
           <div className="row hero-icons">
-            {CATEGORIES.map((c) => <span key={c} className="chip"><PixelIcon name={categoryIcon(c)} size={20} /> {c}</span>)}
+            {CATEGORIES.map((c) => <button key={c} type="button" className={`chip ${category === c ? 'on' : ''}`} aria-pressed={category === c} onClick={() => setCategory(category === c ? '' : c)}><PixelIcon name={categoryIcon(c)} size={20} /> {c}</button>)}
           </div>
         </div>
         <div className="hero-art" aria-hidden="true">
@@ -53,8 +55,12 @@ export default function Home() {
           <option value="battery_asc">Battery: low to high</option>
         </select>
       </div>
+      <div className="result-bar">
+        <span className="muted" aria-live="polite">{data ? `${data.length} ${data.length === 1 ? 'device' : 'devices'}` : ''}</span>
+        {filtered && <button type="button" onClick={() => { setQ(''); setCategory(''); setGrade(''); setSort('') }}>Clear filters</button>}
+      </div>
       <ErrorText error={error} />
-      {isLoading && <Loading />}
+      {isLoading && <SkeletonCards />}
       {data?.length === 0 && <Empty>No devices match.</Empty>}
       <div className="grid">
         {data?.map((p) => (
@@ -69,6 +75,7 @@ export default function Home() {
               <div className="row">
                 <Money value={p.price} />
                 {p.stock === 0 && <span className="soldout">Sold out</span>}
+                {p.stock > 0 && p.stock <= 3 && <span className="lowstock">Only {p.stock} left</span>}
               </div>
             </div>
           </Link>

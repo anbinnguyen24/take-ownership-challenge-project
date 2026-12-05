@@ -27,7 +27,13 @@ export type Order = {
   items: OrderItem[]
 }
 export type Customer = { name: string; phone: string; email: string; address: string }
-export type Overview = { revenue: number; orders: number; low_stock: number }
+export type Overview = {
+  revenue: number
+  orders: number
+  low_stock: number
+  by_status: Record<string, number>
+  low_items: { id: string; name: string; stock: number }[]
+}
 
 async function call<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, {
@@ -54,7 +60,8 @@ export const api = {
   deleteProduct: (id: string) => call<void>(`/api/products/${id}`, { method: 'DELETE' }),
   placeOrder: (c: Customer, items: { product_id: string; quantity: number }[]) =>
     call<Order>('/api/orders', json('POST', { ...c, items })),
-  orders: (phone = '') => call<Order[]>('/api/orders' + (phone ? `?phone=${encodeURIComponent(phone)}` : '')),
+  orders: (phone = '', status = '', q = '') =>
+    call<Order[]>('/api/orders?' + new URLSearchParams(Object.entries({ phone, status, q }).filter(([, v]) => v))),
   setStatus: (code: string, status: string) =>
     call<Order>(`/api/orders/${code}/status`, json('PATCH', { status })),
   overview: () => call<Overview>('/api/overview'),

@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { NavLink } from 'react-router-dom'
@@ -18,7 +18,12 @@ export function AdminNav() {
         <div className="stats">
           <div className="panel"><span className="muted">Revenue</span><strong><Money value={data.revenue} /></strong></div>
           <div className="panel"><span className="muted">Orders</span><strong className="mono">{data.orders}</strong></div>
-          <div className="panel"><span className="muted">Low stock (3 or fewer)</span><strong className="mono">{data.low_stock}</strong></div>
+          <div className="panel">
+            <span className="muted">Low stock (3 or fewer)</span><strong className="mono">{data.low_stock}</strong>
+            {data.low_items.length > 0 && (
+              <small className="muted">{data.low_items.slice(0, 3).map((i) => `${i.name} (${i.stock})`).join(', ')}{data.low_items.length > 3 ? ' ...' : ''}</small>
+            )}
+          </div>
         </div>
       )}
     </>
@@ -102,7 +107,13 @@ function ProductForm({ product, onDone }: { product: Product | null; onDone: () 
 
 export default function AdminProducts() {
   const qc = useQueryClient()
-  const { data, error } = useQuery({ queryKey: ['products', '', '', '', ''], queryFn: () => api.products({}) })
+  const [q, setQ] = useState('')
+  const [category, setCategory] = useState('')
+  const { data, error } = useQuery({
+    queryKey: ['products', q, category, '', ''],
+    queryFn: () => api.products({ q, category }),
+    placeholderData: keepPreviousData,
+  })
   const [editing, setEditing] = useState<Product | null | 'new'>(null)
   const del = useMutation({ mutationFn: api.deleteProduct, onSuccess: () => qc.invalidateQueries() })
 
@@ -118,7 +129,16 @@ export default function AdminProducts() {
           <h1>Products</h1>
           <button className="primary" onClick={() => setEditing('new')}>Add product</button>
         </div>
+        <div className="row filter-row">
+          <input aria-label="Search products" placeholder="Search by name" value={q} onChange={(e) => setQ(e.target.value)} />
+          <select aria-label="Filter by category" value={category} onChange={(e) => setCategory(e.target.value)}>
+            <option value="">All categories</option>
+            {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+          </select>
+          <span className="muted">{data ? `${data.length} products` : ''}</span>
+        </div>
         <ErrorText error={error ?? del.error} />
+        {data?.length === 0 && <p className="muted">No products match.</p>}
         <table>
           <thead><tr><th>Name</th><th>Category</th><th>Grade</th><th>Battery</th><th>Price</th><th>Stock</th><th></th></tr></thead>
           <tbody>
@@ -129,7 +149,10 @@ export default function AdminProducts() {
                 <td><GradeBadge grade={p.grade} /></td>
                 <td><Battery value={p.battery} /></td>
                 <td><Money value={p.price} /></td>
-                <td className="mono">{p.stock}</td>
+                <td>
+                  <span className="mono">{p.stock}</span>{' '}
+                  {p.stock === 0 ? <span className="soldout">Sold out</span> : p.stock <= 3 && <span className="lowstock">Low</span>}
+                </td>
                 <td className="row">
                   <button onClick={() => setEditing(p)}>Edit</button>
                   <button className="danger" onClick={() => window.confirm(`Delete ${p.name}?`) && del.mutate(p.id)}>Delete</button>

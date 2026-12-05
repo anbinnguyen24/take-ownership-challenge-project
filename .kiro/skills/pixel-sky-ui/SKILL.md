@@ -173,3 +173,10 @@ Segments are 8px squares with a 2px gap. Filled uses Sea Green at 70 or more, Ma
 - [ ] Works with no network. The only external resource is Google Fonts.
 - [ ] Browser console shows no errors.
 
+
+## Smooth motion (user preference)
+
+- Cards lift 4px and photos zoom 4 percent on hover, with a 0.18 to 0.4 second ease-out. Pages and cards rise in over 0.3 seconds.
+- Keep previous results on screen while a filter reloads (no blank flash). Use pixel-shaped skeleton cards for first load.
+- All of it sits inside prefers-reduced-motion: no-preference.
+- Buttons and chips: white on page-colored rows so they stay visible.

@@ -21,5 +21,20 @@ export const GRADES: Record<string, { label: string; meaning: string }> = {
 export const CATEGORIES = ['Laptop', 'Phone', 'Tablet', 'Accessory'] as const
 export const STATUSES = ['New', 'Shipping', 'Completed', 'Cancelled'] as const
 
+/** Same flow as the backend rule. The backend still refuses anything else. */
+export const NEXT_STATUS: Record<string, string[]> = {
+  New: ['Shipping', 'Cancelled'],
+  Shipping: ['Completed', 'Cancelled'],
+  Completed: [],
+  Cancelled: [],
+}
+
+export const STATUS_CLASS: Record<string, string> = {
+  New: 'st-new', Shipping: 'st-shipping', Completed: 'st-done', Cancelled: 'st-cancel',
+}
+
+export const formatDate = (iso: string) =>
+  new Date(iso.endsWith('Z') ? iso : iso + 'Z').toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })
+
 export const PHONE_RE = /^0\d{9}$/
 export const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/

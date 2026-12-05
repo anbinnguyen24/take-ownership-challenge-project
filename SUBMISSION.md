@@ -39,3 +39,12 @@ Extras:
 - Shipping and stock rules are in `backend/app/rules.py`, with tests in `backend/tests/`.
 - Categories in the seed file are mapped to Laptop, Phone, Tablet and Accessory when loaded.
 - The e2e test and pytest use their own temporary databases.
+
+## Business upgrades (round 2)
+
+- Order status flow in one backend rule: New to Shipping to Completed, cancel until completed. Cancel returns stock once. pytest in backend/tests/test_status.py.
+- Admin orders: filter by status with counts, search by code, name or phone, order details (customer, items, shipping).
+- Admin products: search and category filter, Low and Sold out tags. Overview lists the low-stock devices.
+- Cart: plus and minus stepper, free-shipping progress in pixel steps, sold-out lines block checkout. Checkout shows an order summary.
+- Product page: low-stock note, related devices. Home: category chips, result count, clear filters, skeleton loading.
+- Confirmation and My orders show pixel progress steps.

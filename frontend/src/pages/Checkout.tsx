@@ -1,10 +1,10 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueries, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router-dom'
 import { api, type Customer } from '../api'
 import { useCart } from '../cart'
-import { ErrorText } from '../components/parts'
-import { EMAIL_RE, PHONE_RE } from '../format'
+import { ErrorText, Money, ShippingMeter } from '../components/parts'
+import { EMAIL_RE, PHONE_RE, previewShipping } from '../format'
 
 export default function Checkout() {
   const { lines, clear } = useCart()
@@ -20,10 +20,16 @@ export default function Checkout() {
     },
   })
 
+  const results = useQueries({ queries: lines.map((l) => ({ queryKey: ['product', l.id], queryFn: () => api.product(l.id) })) })
+  const rows = lines.map((l, i) => ({ line: l, product: results[i].data })).filter((r) => r.product)
+  const subtotal = rows.reduce((s, r) => s + r.product!.price * r.line.quantity, 0)
+  const shipping = previewShipping(subtotal)
+
   if (lines.length === 0) return <div className="panel"><p>Your cart is empty.</p><Link to="/">Back to the shop</Link></div>
 
   const required = 'This field is required'
   return (
+    <div className="cart-layout">
     <form className="panel form" noValidate onSubmit={handleSubmit((c) => place.mutate(c))}>
       <h1>Checkout</h1>
       <label>Name
@@ -46,5 +52,20 @@ export default function Checkout() {
       <button className="primary" disabled={place.isPending}>Place order</button>
       <p className="muted">No online payment. We contact you to arrange it.</p>
     </form>
+    <aside className="panel summary">
+      <h2>Your order</h2>
+      <ul className="lines">
+        {rows.map(({ line, product: p }) => (
+          <li key={line.id}><span>{line.quantity} x {p!.name}</span></li>
+        ))}
+      </ul>
+      <ShippingMeter subtotal={subtotal} />
+      <dl className="totals">
+        <dt>Shipping</dt><dd>{shipping === 0 ? 'Free' : <Money value={shipping} />}</dd>
+        <dt>Total</dt><dd><Money value={subtotal + shipping} /></dd>
+      </dl>
+      <Link to="/cart" className="plain">Edit cart</Link>
+    </aside>
+    </div>
   )
 }

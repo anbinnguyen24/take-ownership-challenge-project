@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { api } from '../api'
-import { ErrorText, Money } from '../components/parts'
+import { ErrorText, Money, OrderSteps, StatusBadge } from '../components/parts'
+import { formatDate } from '../format'
 
 export default function Lookup() {
   const [input, setInput] = useState('')
@@ -23,9 +24,9 @@ export default function Lookup() {
             {data.map((o) => (
               <tr key={o.code}>
                 <td className="mono">{o.code}</td>
-                <td>{new Date(o.created_at).toLocaleDateString('en-GB')}</td>
+                <td>{formatDate(o.created_at)}</td>
                 <td><Money value={o.total} /></td>
-                <td>{o.status}</td>
+                <td><StatusBadge status={o.status} /><OrderSteps status={o.status} compact /><span className="muted">{o.items.map((i) => `${i.quantity} x ${i.product_name}`).join(', ')}</span></td>
               </tr>
             ))}
           </tbody>

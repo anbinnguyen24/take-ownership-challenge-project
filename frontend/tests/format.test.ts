@@ -39,3 +39,13 @@ describe('cart', () => {
     expect(cartCount(lines)).toBe(5)
   })
 })
+
+describe('order status flow', () => {
+  it('moves forward and can be cancelled until completed', async () => {
+    const { NEXT_STATUS } = await import('../src/format')
+    expect(NEXT_STATUS.New).toEqual(['Shipping', 'Cancelled'])
+    expect(NEXT_STATUS.Shipping).toEqual(['Completed', 'Cancelled'])
+    expect(NEXT_STATUS.Completed).toEqual([])
+    expect(NEXT_STATUS.Cancelled).toEqual([])
+  })
+})
