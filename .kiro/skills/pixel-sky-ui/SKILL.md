@@ -29,12 +29,14 @@ Pixel art lives in decoration and small controls, not in panels or text.
 | Place | Treatment |
 |---|---|
 | Page background | A few white pixel clouds, placed behind content, low in number (3 to 5 per page) |
-| Header | Small ghost beside the shop name. Cart count stays plain text |
+| Header | Small ghost beside the shop name. A 10x10 pixel icon beside each nav link (shop, search, box, cart). Cart count stays plain text |
 | Battery bar | 10 square segments, filled by `Math.round(battery / 10)`. The number stays next to it |
 | Grade badge | Brand colors with the right text color. Optional pixel-notched corners (see below) |
 | Empty cart, no results, 404 | Ghost sitting on a cloud, one short line of text |
 | Order confirmation | Ghost with a few small pixel stars, order code in JetBrains Mono |
 | Loading | Cloud that bobs in steps |
+| Home hero | Flat Sea Green panel with the tagline, one pixel icon chip per category, two clouds and the ghost |
+| Product cards | A pixel category icon (laptop, phone, tablet, accessory) before the name, in Cerulean |
 | Buttons | Rounded as usual. On hover, a 2px upward shift in one step, no glow |
 
 Panels, cards, tables and inputs keep rounded corners with no outline. Do not make them stepped or pixel-bordered.
@@ -46,6 +48,15 @@ Panels, cards, tables and inputs keep rounded corners with no outline. Do not ma
 - Add `aria-hidden="true"` to decorative SVGs. Add `role="img"` and a label only when the picture carries meaning.
 - `image-rendering: pixelated` is for pixel art only. Never apply it to product photos from `seed/images/`.
 - Scale pixel art by whole numbers so edges stay sharp. One art pixel is 4 screen pixels on pages, 2 on small icons.
+
+## Pixel icons
+
+User preference: pixel icons everywhere an icon fits, bright palette colors, clouds and the Kiro ghost on every main page.
+
+- One component, `frontend/src/components/pixel/PixelIcon.tsx`. Icons are 10x10 string grids (`#` main color, `+` accent, `.` empty), drawn as SVG rects.
+- Names: laptop, phone, tablet, accessory, cart, search, box, star, heart. Add new ones as new grids, never as image files.
+- Main color Midnight or Cerulean, accent Marigold. Sizes 18 to 20 px so each art pixel stays whole.
+- No emoji and no icon font.
 
 ## Cloud
 
@@ -161,3 +172,4 @@ Segments are 8px squares with a 2px gap. Filled uses Sea Green at 70 or more, Ma
 - [ ] Motion is disabled under `prefers-reduced-motion`.
 - [ ] Works with no network. The only external resource is Google Fonts.
 - [ ] Browser console shows no errors.
+

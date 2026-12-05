@@ -5,6 +5,7 @@ import type { Product } from '../api'
 import { KiroGhost } from './pixel/KiroGhost'
 import { PixelBattery } from './pixel/PixelBattery'
 import { PixelCloud } from './pixel/PixelCloud'
+import { PixelIcon } from './pixel/PixelIcon'
 
 export const Money = ({ value }: { value: number }) => <span className="mono">{formatMoney(value)}</span>
 
@@ -54,11 +55,11 @@ export function Header() {
           Take Ownership
         </Link>
         <nav>
-          <NavLink to="/" end>Shop</NavLink>
-          <NavLink to="/lookup">My orders</NavLink>
-          <NavLink to="/admin/products">Admin</NavLink>
+          <NavLink to="/" end><PixelIcon name="laptop" size={18} /> Shop</NavLink>
+          <NavLink to="/lookup"><PixelIcon name="search" size={18} /> My orders</NavLink>
+          <NavLink to="/admin/products"><PixelIcon name="box" size={18} /> Admin</NavLink>
           <NavLink to="/cart" className="cart-link">
-            Cart <span className="count mono" data-testid="cart-count">{cartCount(lines)}</span>
+            <PixelIcon name="cart" size={18} /> Cart <span className="count mono" data-testid="cart-count">{cartCount(lines)}</span>
           </NavLink>
         </nav>
       </div>
@@ -68,3 +69,4 @@ export function Header() {
 
 export const ErrorText = ({ error }: { error: unknown }) =>
   error ? <p className="error" role="alert">{(error as Error).message}</p> : null
+

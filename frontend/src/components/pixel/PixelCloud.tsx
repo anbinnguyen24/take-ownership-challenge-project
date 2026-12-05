@@ -13,3 +13,4 @@ export function PixelCloud({ width = 132 }: { width?: number }) {
     </svg>
   )
 }
+

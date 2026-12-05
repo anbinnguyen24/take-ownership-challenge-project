@@ -4,6 +4,9 @@ import { Link } from 'react-router-dom'
 import { api } from '../api'
 import { Battery, ErrorText, GradeBadge, Money, Photo } from '../components/parts'
 import { Empty, Loading } from '../components/pixel/Empty'
+import { KiroGhost } from '../components/pixel/KiroGhost'
+import { PixelCloud } from '../components/pixel/PixelCloud'
+import { PixelIcon, categoryIcon } from '../components/pixel/PixelIcon'
 import { CATEGORIES, GRADES } from '../format'
 
 export default function Home() {
@@ -18,8 +21,20 @@ export default function Home() {
 
   return (
     <>
-      <h1>Refurbished devices</h1>
-      <p className="tagline">Every device shows its condition grade and battery health.</p>
+      <section className="hero">
+        <div>
+          <h1>Refurbished devices</h1>
+          <p className="tagline">Every device shows its condition grade and battery health.</p>
+          <div className="row hero-icons">
+            {CATEGORIES.map((c) => <span key={c} className="chip"><PixelIcon name={categoryIcon(c)} size={20} /> {c}</span>)}
+          </div>
+        </div>
+        <div className="hero-art" aria-hidden="true">
+          <span className="hero-cloud a"><PixelCloud width={120} /></span>
+          <span className="hero-cloud b"><PixelCloud width={80} /></span>
+          <span className="ghost-bob"><KiroGhost size={72} /></span>
+        </div>
+      </section>
       <div className="panel filters">
         <input aria-label="Search by name" placeholder="Search by name" value={q} onChange={(e) => setQ(e.target.value)} />
         <select aria-label="Category" value={category} onChange={(e) => setCategory(e.target.value)}>
@@ -46,7 +61,7 @@ export default function Home() {
           <Link key={p.id} to={`/product/${p.id}`} className="card" data-testid="product-card">
             <Photo product={p} />
             <div className="card-body">
-              <h3>{p.name}</h3>
+              <h3><PixelIcon name={categoryIcon(p.category)} size={18} color="#118AB2" /> {p.name}</h3>
               <div className="row">
                 <GradeBadge grade={p.grade} />
                 <Battery value={p.battery} />
@@ -62,3 +77,4 @@ export default function Home() {
     </>
   )
 }
+

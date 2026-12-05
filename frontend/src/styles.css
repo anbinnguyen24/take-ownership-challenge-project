@@ -106,3 +106,19 @@ button:hover, .button:hover { transform: translateY(-2px); }
   @keyframes bob { 50% { transform: translateY(-4px); } }
 }
 @media (prefers-reduced-motion: reduce) { button:hover, .button:hover { transform: none; } }
+
+/* Pixel Sky: bright hero, icons, chips */
+.hero { background: var(--sea); border-radius: 14px; padding: 1.2rem 1.6rem; margin: 1.2rem 0 0; display: flex; justify-content: space-between; align-items: center; gap: 1rem; overflow: hidden; }
+.hero h1 { margin: 0 0 0.3rem; }
+.hero .tagline { margin: 0 0 0.8rem; }
+.hero-art { position: relative; width: 200px; height: 110px; flex: none; display: grid; place-items: center; }
+.hero-cloud { position: absolute; }
+.hero-cloud.a { top: 6px; left: 0; }
+.hero-cloud.b { bottom: 6px; right: 0; }
+.hero-art .ghost-bob { position: relative; z-index: 1; }
+.chip { display: inline-flex; align-items: center; gap: 0.35rem; background: #fff; border-radius: 999px; padding: 0.15rem 0.7rem 0.15rem 0.5rem; font-weight: 500; }
+.pixel-icon { vertical-align: -3px; flex: none; }
+.header nav a { display: inline-flex; align-items: center; gap: 0.3rem; }
+.card-body h3 { display: flex; align-items: flex-start; gap: 0.4rem; }
+.card-body h3 .pixel-icon { margin-top: 3px; }
+.sky-cloud { opacity: 0.95; }
