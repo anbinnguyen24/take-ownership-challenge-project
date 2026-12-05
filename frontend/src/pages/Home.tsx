@@ -1,0 +1,63 @@
+import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { api } from '../api'
+import { Battery, ErrorText, GradeBadge, Money, Photo } from '../components/parts'
+import { CATEGORIES, GRADES } from '../format'
+
+export default function Home() {
+  const [q, setQ] = useState('')
+  const [category, setCategory] = useState('')
+  const [grade, setGrade] = useState('')
+  const [sort, setSort] = useState('')
+  const { data, error, isLoading } = useQuery({
+    queryKey: ['products', q, category, grade, sort],
+    queryFn: () => api.products({ q, category, grade, sort }),
+  })
+
+  return (
+    <>
+      <h1>Refurbished devices</h1>
+      <p className="tagline">Every device shows its condition grade and battery health.</p>
+      <div className="panel filters">
+        <input aria-label="Search by name" placeholder="Search by name" value={q} onChange={(e) => setQ(e.target.value)} />
+        <select aria-label="Category" value={category} onChange={(e) => setCategory(e.target.value)}>
+          <option value="">All categories</option>
+          {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+        </select>
+        <select aria-label="Grade" value={grade} onChange={(e) => setGrade(e.target.value)}>
+          <option value="">All grades</option>
+          {Object.entries(GRADES).map(([k, g]) => <option key={k} value={k}>{g.label} · {g.meaning}</option>)}
+        </select>
+        <select aria-label="Sort" value={sort} onChange={(e) => setSort(e.target.value)}>
+          <option value="">Sort: default</option>
+          <option value="price_asc">Price: low to high</option>
+          <option value="price_desc">Price: high to low</option>
+          <option value="battery_desc">Battery: high to low</option>
+          <option value="battery_asc">Battery: low to high</option>
+        </select>
+      </div>
+      <ErrorText error={error} />
+      {isLoading && <p className="muted">Loading…</p>}
+      {data?.length === 0 && <p className="muted">No devices match.</p>}
+      <div className="grid">
+        {data?.map((p) => (
+          <Link key={p.id} to={`/product/${p.id}`} className="card" data-testid="product-card">
+            <Photo product={p} />
+            <div className="card-body">
+              <h3>{p.name}</h3>
+              <div className="row">
+                <GradeBadge grade={p.grade} />
+                <Battery value={p.battery} />
+              </div>
+              <div className="row">
+                <Money value={p.price} />
+                {p.stock === 0 && <span className="soldout">Sold out</span>}
+              </div>
+            </div>
+          </Link>
+        ))}
+      </div>
+    </>
+  )
+}
