@@ -34,7 +34,7 @@ createRoot(document.getElementById('root')!).render(
               <Route path="/lookup" element={<Lookup />} />
               <Route path="/admin/products" element={<AdminProducts />} />
               <Route path="/admin/orders" element={<AdminOrders />} />
-                          <Route path="*" element={<Empty>This page does not exist.</Empty>} />
+              <Route path="*" element={<Empty>This page does not exist.</Empty>} />
             </Routes>
           </main>
           <Footer />
