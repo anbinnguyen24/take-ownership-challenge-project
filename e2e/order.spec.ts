@@ -2,7 +2,10 @@ import { expect, test } from '@playwright/test'
 
 test('a customer places an order and the owner sees it', async ({ page }) => {
   const errors: string[] = []
-  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
+  // Google Fonts is the one allowed external resource, so its failures do not count.
+  page.on('console', (m) => {
+    if (m.type() === 'error' && !m.location().url.includes('fonts.g')) errors.push(m.text())
+  })
 
   await page.goto('/')
   await expect(page.getByTestId('product-card')).toHaveCount(10)
