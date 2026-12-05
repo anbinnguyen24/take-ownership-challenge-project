@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api'
 import { Battery, ErrorText, GradeBadge, Money, Photo } from '../components/parts'
+import { Empty, Loading } from '../components/pixel/Empty'
 import { CATEGORIES, GRADES } from '../format'
 
 export default function Home() {
@@ -38,8 +39,8 @@ export default function Home() {
         </select>
       </div>
       <ErrorText error={error} />
-      {isLoading && <p className="muted">Loading…</p>}
-      {data?.length === 0 && <p className="muted">No devices match.</p>}
+      {isLoading && <Loading />}
+      {data?.length === 0 && <Empty>No devices match.</Empty>}
       <div className="grid">
         {data?.map((p) => (
           <Link key={p.id} to={`/product/${p.id}`} className="card" data-testid="product-card">

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { api } from '../api'
 import { useCart } from '../cart'
 import { Money, Photo } from '../components/parts'
+import { Empty } from '../components/pixel/Empty'
 import { previewShipping } from '../format'
 
 /** Display totals only. The backend recomputes everything when the order is saved. */
@@ -16,7 +17,7 @@ export default function Cart() {
   const shipping = previewShipping(subtotal)
 
   if (lines.length === 0)
-    return <div className="panel"><h1>Your cart</h1><p>Your cart is empty.</p><Link to="/">Back to the shop</Link></div>
+    return <div className="panel"><h1>Your cart</h1><Empty>Your cart is empty.</Empty><Link to="/">Back to the shop</Link></div>
 
   return (
     <div className="panel">

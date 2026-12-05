@@ -2,6 +2,9 @@ import { Link, NavLink } from 'react-router-dom'
 import { useCart, cartCount } from '../cart'
 import { GRADES, formatMoney } from '../format'
 import type { Product } from '../api'
+import { KiroGhost } from './pixel/KiroGhost'
+import { PixelBattery } from './pixel/PixelBattery'
+import { PixelCloud } from './pixel/PixelCloud'
 
 export const Money = ({ value }: { value: number }) => <span className="mono">{formatMoney(value)}</span>
 
@@ -16,17 +19,22 @@ export function GradeBadge({ grade, long }: { grade: string; long?: boolean }) {
 
 export function Battery({ value, bar }: { value: number | null; bar?: boolean }) {
   if (value === null) return <span className="muted">No battery</span>
+  if (bar) return <PixelBattery value={value} />
+  return <span className="mono">{value}%</span>
+}
+
+export function Sky() {
   return (
-    <span className="battery">
-      <span className="mono">{value}%</span>
-      {bar && (
-        <span className="bar" role="img" aria-label={`Battery ${value} percent`}>
-          <span style={{ width: `${value}%` }} />
-        </span>
-      )}
-    </span>
+    <div className="sky" aria-hidden="true">
+      <span className="sky-cloud c1"><PixelCloud width={132} /></span>
+      <span className="sky-cloud c2"><PixelCloud width={96} /></span>
+      <span className="sky-cloud c3"><PixelCloud width={176} /></span>
+      <span className="sky-cloud c4"><PixelCloud width={110} /></span>
+    </div>
   )
 }
+
+export const Footer = () => <footer className="footer">Made with Kiro</footer>
 
 export function Photo({ product, size = 'card' }: { product: Pick<Product, 'image' | 'name'>; size?: string }) {
   return product.image ? (
@@ -41,7 +49,10 @@ export function Header() {
   return (
     <header className="header">
       <div className="wrap header-row">
-        <Link to="/" className="brand">Take Ownership</Link>
+        <Link to="/" className="brand">
+          <span className="header-ghost ghost-bob"><KiroGhost size={28} /></span>
+          Take Ownership
+        </Link>
         <nav>
           <NavLink to="/" end>Shop</NavLink>
           <NavLink to="/lookup">My orders</NavLink>

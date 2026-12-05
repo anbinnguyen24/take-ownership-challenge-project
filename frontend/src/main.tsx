@@ -3,7 +3,8 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { CartProvider } from './cart'
-import { Header } from './components/parts'
+import { Footer, Header, Sky } from './components/parts'
+import { Empty } from './components/pixel/Empty'
 import AdminOrders from './pages/AdminOrders'
 import AdminProducts from './pages/AdminProducts'
 import Cart from './pages/Cart'
@@ -21,6 +22,7 @@ createRoot(document.getElementById('root')!).render(
     <QueryClientProvider client={queryClient}>
       <CartProvider>
         <BrowserRouter>
+          <Sky />
           <Header />
           <main className="wrap">
             <Routes>
@@ -32,8 +34,10 @@ createRoot(document.getElementById('root')!).render(
               <Route path="/lookup" element={<Lookup />} />
               <Route path="/admin/products" element={<AdminProducts />} />
               <Route path="/admin/orders" element={<AdminOrders />} />
+                          <Route path="*" element={<Empty>This page does not exist.</Empty>} />
             </Routes>
           </main>
+          <Footer />
         </BrowserRouter>
       </CartProvider>
     </QueryClientProvider>

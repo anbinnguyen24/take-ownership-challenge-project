@@ -1,11 +1,17 @@
 import { useLocation, Link } from 'react-router-dom'
 import type { Order } from '../api'
 import { Money } from '../components/parts'
+import { KiroGhost } from '../components/pixel/KiroGhost'
+import { PixelStars } from '../components/pixel/PixelStars'
 
 export default function Confirmation() {
   const order = useLocation().state as Order | null
   return (
-    <div className="panel">
+    <div className="panel confirm">
+      <div className="ghost-seat">
+        <span className="ghost-bob"><KiroGhost size={44} /></span>
+        <PixelStars width={120} />
+      </div>
       <h1>Order placed</h1>
       {order ? (
         <>

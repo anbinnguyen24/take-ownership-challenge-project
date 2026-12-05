@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { api } from '../api'
 import { useCart } from '../cart'
+import { Loading } from '../components/pixel/Empty'
 import { Battery, ErrorText, GradeBadge, Money, Photo } from '../components/parts'
 
 export default function Product() {
@@ -13,7 +14,7 @@ export default function Product() {
   const [qty, setQty] = useState(1)
 
   if (error) return <ErrorText error={error} />
-  if (!p) return <p className="muted">Loading…</p>
+  if (!p) return <Loading />
   const inCart = lines.find((l) => l.id === p.id)?.quantity ?? 0
   const room = p.stock - inCart
   const soldOut = p.stock === 0

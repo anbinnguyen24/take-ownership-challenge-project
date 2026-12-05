@@ -52,9 +52,6 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .grade-B { background: var(--cerulean); color: #fff; }
 .grade-C { background: var(--marigold); color: var(--ink); }
 .grade-Parts { background: var(--raspberry); color: #fff; }
-.battery { display: inline-flex; align-items: center; gap: 0.6rem; }
-.bar { display: inline-block; width: 140px; height: 10px; border-radius: 999px; background: var(--page); overflow: hidden; }
-.bar > span { display: block; height: 100%; background: var(--sea); }
 .soldout { background: var(--raspberry); color: #fff; border-radius: 999px; padding: 0.1rem 0.6rem; font-size: 0.85rem; font-weight: 600; }
 .price { font-size: 1.5rem; font-weight: 600; }
 
@@ -74,3 +71,38 @@ td input[type='number'] { width: 80px; }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
 .stats .panel { margin: 0.5rem 0; display: grid; gap: 0.2rem; }
 .stats strong { font-size: 1.4rem; }
+
+/* Pixel Sky UI */
+.sky { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.sky-cloud { position: absolute; display: block; }
+.sky-cloud.c1 { top: 12%; left: -10%; }
+.sky-cloud.c2 { top: 38%; left: 55%; }
+.sky-cloud.c3 { top: 64%; left: 10%; }
+.sky-cloud.c4 { top: 84%; left: 70%; }
+.header, main.wrap, .footer { position: relative; z-index: 1; }
+.pixel-battery { display: inline-flex; align-items: center; gap: 2px; }
+.pixel-battery i { width: 8px; height: 8px; background: #CDD8DB; display: block; }
+.pixel-battery.high i.on { background: var(--sea); }
+.pixel-battery.mid i.on { background: var(--marigold); }
+.pixel-battery.low i.on { background: var(--raspberry); }
+.pixel-battery b { margin-left: 0.6rem; font-weight: 600; }
+.badge { clip-path: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px)); border-radius: 0; }
+.ghost-seat { display: inline-grid; justify-items: center; }
+.ghost-seat .ghost-bob { margin-bottom: -10px; position: relative; z-index: 1; }
+.empty-state { text-align: center; padding: 1rem 0; }
+.confirm .ghost-seat { margin-bottom: 0.5rem; }
+.header-ghost { display: inline-block; vertical-align: middle; margin-right: 0.4rem; }
+body:has(.empty-state, .confirm) .header-ghost { display: none; }
+.footer { text-align: center; font-size: 0.8rem; padding: 1rem; color: var(--ink); }
+.loading { display: flex; align-items: center; gap: 0.5rem; }
+button:hover, .button:hover { transform: translateY(-2px); }
+@media (prefers-reduced-motion: no-preference) {
+  .sky-cloud { animation: drift 90s steps(12) infinite alternate; }
+  .sky-cloud.c2 { animation-duration: 70s; }
+  .sky-cloud.c3 { animation-duration: 110s; }
+  .ghost-bob { display: inline-block; animation: bob 2.4s steps(2) infinite; }
+  .cloud-bob { display: inline-block; animation: bob 1.6s steps(2) infinite; }
+  @keyframes drift { to { transform: translateX(40vw); } }
+  @keyframes bob { 50% { transform: translateY(-4px); } }
+}
+@media (prefers-reduced-motion: reduce) { button:hover, .button:hover { transform: none; } }
