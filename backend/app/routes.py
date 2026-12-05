@@ -1,7 +1,7 @@
 import uuid
 
 from fastapi import APIRouter, HTTPException
-from sqlalchemy import delete, func, insert, select, update
+from sqlalchemy import delete, func, insert, or_, select, update
 
 from . import rules
 from .db import IMAGES_DIR, get_engine, order_items, orders, products
@@ -155,10 +155,17 @@ def create_order(body: OrderIn):
 
 
 @router.get("/orders")
-def list_orders(phone: str = ""):
+def list_orders(phone: str = "", status: str = "", q: str = ""):
     stmt = select(orders).order_by(orders.c.created_at.desc(), orders.c.id.desc())
     if phone:
         stmt = stmt.where(orders.c.phone == phone.strip())
+    if status:
+        stmt = stmt.where(orders.c.status == status)
+    if q.strip():
+        like = f"%{q.strip().lower()}%"
+        stmt = stmt.where(or_(func.lower(orders.c.code).like(like),
+                              func.lower(orders.c.customer_name).like(like),
+                              orders.c.phone.like(like)))
     with get_engine().connect() as conn:
         return [order_dict(conn, r) for r in conn.execute(stmt)]
 
@@ -169,9 +176,13 @@ def set_status(code: str, body: StatusIn):
         row = conn.execute(select(orders).where(orders.c.code == code)).first()
         if not row:
             raise bad("Order not found", 404)
-        if row.status == "Cancelled" and body.status != "Cancelled":
-            raise bad("A cancelled order cannot be reopened", 409)
-        if body.status == "Cancelled" and row.status != "Cancelled":
+        try:
+            rules.check_transition(row.status, body.status)
+        except rules.RuleError as e:
+            raise bad(str(e), 409)
+        if row.status == body.status:
+            return order_dict(conn, row)
+        if body.status == "Cancelled":
             for it in conn.execute(select(order_items).where(order_items.c.order_id == row.id)):
                 conn.execute(update(products).where(products.c.id == it.product_id)
                              .values(stock=products.c.stock + it.quantity))
@@ -187,4 +198,11 @@ def overview():
         count = conn.execute(select(func.count()).select_from(orders)).scalar()
         low = conn.execute(select(func.count()).select_from(products)
                            .where(products.c.stock <= rules.LOW_STOCK)).scalar()
-    return {"revenue": revenue, "orders": count, "low_stock": low}
+        by_status = {s: 0 for s in rules.STATUSES}
+        for status, n in conn.execute(select(orders.c.status, func.count()).group_by(orders.c.status)):
+            by_status[status] = n
+        low_items = [dict(r._mapping) for r in conn.execute(
+            select(products.c.id, products.c.name, products.c.stock)
+            .where(products.c.stock <= rules.LOW_STOCK).order_by(products.c.stock, products.c.name))]
+    return {"revenue": revenue, "orders": count, "low_stock": low,
+            "by_status": by_status, "low_items": low_items}

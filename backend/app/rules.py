@@ -33,6 +33,22 @@ def check_stock(name: str, stock: int, quantity: int) -> None:
         raise RuleError(f"{name}: only {stock} in stock")
 
 
+NEXT_STATUS = {
+    "New": ("Shipping", "Cancelled"),
+    "Shipping": ("Completed", "Cancelled"),
+    "Completed": (),
+    "Cancelled": (),
+}
+
+
+def check_transition(old: str, new: str) -> None:
+    """An order moves New -> Shipping -> Completed. Cancel is allowed until it is completed."""
+    if old == new:
+        return
+    if new not in NEXT_STATUS.get(old, ()):
+        raise RuleError(f"An order that is {old} cannot become {new}")
+
+
 def check_battery(category: str, battery: int | None) -> int | None:
     if category == "Accessory":
         return None
